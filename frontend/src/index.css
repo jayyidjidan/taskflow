@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+/* Accessible semantic overrides layered after Maneadt tokens and Tailwind preflight */
+:root {
+  --button-primary-bg: var(--blue-600);
+  --button-primary-bg-hover: var(--blue-700);
+  --color-tag-green-text: #146C34;
+  --color-priority-low-text: #146C34;
+  --color-priority-high-text: #9A4A00;
+  --color-danger-bg: var(--red-50);
+  --color-danger-text: #B42318;
+  --color-danger-border: #F5B8B2;
+  --color-danger-solid: #B42318;
+  --color-danger-solid-hover: #911C13;
+}
+
+body {
+  background: var(--color-bg-app);
+  font-size: 0.875rem;
+  color: var(--color-text-primary);
+}
+
+/* Base-layer pointer affordance after Tailwind preflight */
+a[href],
+button,
+summary,
+select,
+label[for],
+label:has(> input[type="checkbox"], > input[type="radio"]),
+[role="button"],
+[role="tab"],
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
+}
+
+:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue-600);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  top: -48px;
+  left: var(--space-4);
+  z-index: 60;
+  padding: 8px 14px;
+  background: var(--neutral-900);
+  color: var(--neutral-0);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: var(--space-3);
+}
+
+/* Status indicators mapped to backend enum values (pending, in_progress, completed) */
+.status-icon--pending {
+  border: 1.5px dashed var(--color-status-backlog);
+}
+
+.status-icon--completed {
+  border: 1.5px solid var(--green-500);
+  background: var(--green-500);
+}
+
+.tag--pending {
+  color: var(--color-danger-text);
+  background: var(--red-50);
+}
+
+.tag--in-progress {
+  color: var(--color-priority-high-text);
+  background: var(--orange-50);
+}
+
+.tag--completed {
+  color: var(--color-tag-green-text);
+  background: var(--green-50);
+}
+
+.btn--danger {
+  background: var(--color-danger-solid);
+  color: var(--color-on-brand);
+  border-color: transparent;
+}
+
+.btn--danger:hover:not(:disabled) {
+  background: var(--color-danger-solid-hover);
+}
+
+/* Minimum 44px touch targets on narrow viewports */
+@media (max-width: 767px) {
+  .btn,
+  .tab,
+  .nav-item {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

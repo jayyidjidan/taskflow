@@ -1,0 +1,637 @@
+/* ==========================================================================
+   Maneadt Design System — extracted from the "Template Task" list view
+   Structure:
+   1. PRIMITIVE TOKENS   (raw colors, type, spacing, radius, shadow)
+   2. SEMANTIC TOKENS    (roles: brand, text, surface, status, project, tag…)
+   3. COMPONENT TOKENS   (button, tabs, table, tag, avatar, nav, promo…)
+   4. COMPONENT STYLES   (ready-to-use classes)
+
+   All hex values are visual estimates from the screenshot (no palette board
+   was provided). Typeface looks like Inter.
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+/* ==========================================================================
+   1. PRIMITIVE TOKENS
+   ========================================================================== */
+:root {
+  /* ---- Blue (brand) ---- */
+  --blue-50:  #EEF5FE;
+  --blue-100: #DCEBFD;   /* tag "Dashboard" bg */
+  --blue-200: #B9D6FB;
+  --blue-300: #8BBCF7;
+  --blue-400: #4F9BF2;
+  --blue-500: #1E7AE8;   /* primary button, progress, links */
+  --blue-600: #1666C9;   /* hover */
+  --blue-700: #1252A3;   /* pressed */
+
+  /* ---- Red ---- */
+  --red-50:  #FEECEA;
+  --red-500: #EF4438;    /* project dot "Template Task", Backlog ring, avatar AP */
+  --red-600: #D12F24;
+
+  /* ---- Orange ---- */
+  --orange-50:  #FDEBD3;  /* priority High bg */
+  --orange-500: #F59A0B;  /* project dot, In Progress ring */
+  --orange-600: #E07B0C;  /* priority High text */
+
+  /* ---- Yellow ---- */
+  --yellow-400: #FBD118;  /* project dot, Design Review icon */
+  --yellow-500: #F5B71A;  /* avatar IA (header) */
+
+  /* ---- Green ---- */
+  --green-50:  #E3F6E8;   /* tag Mobile / priority Low bg */
+  --green-500: #22B04A;   /* project dot, avatar KL */
+  --green-600: #1E9A4B;   /* tag/priority text */
+
+  /* ---- Purple ---- */
+  --purple-50:  #ECE9FB;  /* tag Website bg */
+  --purple-500: #6B5BD6;  /* avatar A / IA (table) */
+  --purple-600: #5B4BD0;  /* tag Website text */
+
+  /* ---- Neutral ---- */
+  --neutral-0:   #FFFFFF;
+  --neutral-25:  #FAFAFB;
+  --neutral-50:  #F6F6F7;  /* sidebar & group-section bg */
+  --neutral-100: #F0F0F2;  /* tab container, count badge */
+  --neutral-150: #E8E8EB;  /* border default */
+  --neutral-200: #DADADF;  /* border strong, checkbox border */
+  --neutral-300: #C3C3CA;
+  --neutral-400: #9B9BA4;  /* muted text, header icons */
+  --neutral-500: #6F6F78;  /* nav text, table header text */
+  --neutral-700: #3B3B42;
+  --neutral-900: #111114;  /* primary text */
+  --neutral-canvas: #0D0D0F; /* dark area outside the app window */
+
+  /* ---- Typography ---- */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --font-size-10: 0.625rem;   /* 10px  count badge, tag, priority */
+  --font-size-11: 0.6875rem;  /* 11px  table, tabs, buttons, section label */
+  --font-size-12: 0.75rem;    /* 12px  nav item, group title */
+  --font-size-14: 0.875rem;   /* 14px  logo */
+  --font-size-18: 1.125rem;   /* 18px  page title */
+
+  --font-weight-regular:  400;
+  --font-weight-medium:   500;
+  --font-weight-semibold: 600;
+  --font-weight-bold:     700;
+
+  --line-height-tight:  1.2;
+  --line-height-normal: 1.4;
+
+  /* ---- Spacing (4px base) ---- */
+  --space-1:  0.25rem;  /*  4 */
+  --space-2:  0.5rem;   /*  8 */
+  --space-3:  0.75rem;  /* 12 */
+  --space-4:  1rem;     /* 16 */
+  --space-5:  1.25rem;  /* 20 */
+  --space-6:  1.5rem;   /* 24 */
+  --space-8:  2rem;     /* 32 */
+
+  /* ---- Radius ---- */
+  --radius-xs:   3px;    /* checkbox */
+  --radius-sm:   4px;    /* tags, priority pills */
+  --radius-md:   6px;    /* buttons, tab items */
+  --radius-lg:   8px;    /* table card, promo card */
+  --radius-xl:   12px;   /* group section, app window */
+  --radius-full: 999px;  /* avatars, dots */
+
+  --border-width: 1px;
+
+  /* ---- Shadow ---- */
+  --shadow-xs: 0 1px 2px rgba(17, 17, 20, 0.05);
+  --shadow-sm: 0 1px 3px rgba(17, 17, 20, 0.10), 0 1px 2px rgba(17, 17, 20, 0.05);
+  --shadow-md: 0 6px 16px rgba(17, 17, 20, 0.10);
+  --shadow-window: 0 20px 50px rgba(0, 0, 0, 0.35);
+  --shadow-focus: 0 0 0 3px rgba(30, 122, 232, 0.25);
+
+  /* ---- Control sizes ---- */
+  --size-control-sm: 28px;   /* secondary buttons, tab items */
+  --size-control-md: 32px;   /* primary button, nav item */
+  --size-row: 30px;          /* table row */
+  --size-checkbox: 14px;
+  --size-icon-sm: 12px;
+  --size-icon-md: 16px;
+  --size-avatar-sm: 20px;    /* table */
+  --size-avatar-md: 24px;    /* header */
+  --size-sidebar: 232px;
+
+  /* ---- Motion ---- */
+  --duration-fast: 120ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ==========================================================================
+   2. SEMANTIC TOKENS
+   ========================================================================== */
+:root {
+  /* ---- Brand ---- */
+  --color-brand:         var(--blue-500);
+  --color-brand-hover:   var(--blue-600);
+  --color-brand-pressed: var(--blue-700);
+  --color-brand-subtle:  var(--blue-100);
+  --color-on-brand:      var(--neutral-0);
+
+  /* ---- Text ---- */
+  --color-text-primary:   var(--neutral-900);
+  --color-text-secondary: var(--neutral-500);
+  --color-text-muted:     var(--neutral-400);
+  --color-text-link:      var(--blue-500);
+  --color-text-inverse:   var(--neutral-0);
+
+  /* ---- Surface ---- */
+  --color-bg-canvas:   var(--neutral-canvas);
+  --color-bg-app:      var(--neutral-0);
+  --color-bg-sidebar:  var(--neutral-50);
+  --color-bg-section:  var(--neutral-50);     /* group container (Backlog…) */
+  --color-bg-surface:  var(--neutral-0);      /* table card */
+  --color-bg-subtle:   var(--neutral-25);
+  --color-bg-hover:    var(--neutral-100);
+  --color-bg-muted:    var(--neutral-100);    /* tab container, count badge */
+
+  /* ---- Border ---- */
+  --color-border-default: var(--neutral-150);
+  --color-border-strong:  var(--neutral-200);
+  --color-border-focus:   var(--blue-500);
+
+  /* ---- Task status (group headers) ---- */
+  --color-status-backlog:     var(--red-500);      /* dashed ring */
+  --color-status-in-progress: var(--orange-500);   /* solid ring */
+  --color-status-review:      var(--yellow-400);   /* half-filled */
+
+  /* ---- Project colors (sidebar dots) ---- */
+  --color-project-red:    var(--red-500);
+  --color-project-orange: var(--orange-500);
+  --color-project-yellow: var(--yellow-400);
+  --color-project-green:  var(--green-500);
+  --color-project-blue:   var(--blue-500);
+
+  /* ---- Tag (Type column) ---- */
+  --color-tag-blue-bg:    var(--blue-100);
+  --color-tag-blue-text:  var(--blue-600);
+  --color-tag-green-bg:   var(--green-50);
+  --color-tag-green-text: var(--green-600);
+  --color-tag-purple-bg:  var(--purple-50);
+  --color-tag-purple-text: var(--purple-600);
+
+  /* ---- Priority ---- */
+  --color-priority-low-bg:     var(--green-50);
+  --color-priority-low-text:   var(--green-600);
+  --color-priority-low-dot:    var(--green-500);
+  --color-priority-high-bg:    var(--orange-50);
+  --color-priority-high-text:  var(--orange-600);
+  --color-priority-high-dot:   var(--orange-500);
+
+  /* ---- Avatar palette ---- */
+  --color-avatar-blue:   var(--blue-500);
+  --color-avatar-purple: var(--purple-500);
+  --color-avatar-green:  var(--green-500);
+  --color-avatar-orange: var(--orange-500);
+  --color-avatar-red:    var(--red-500);
+  --color-avatar-yellow: var(--yellow-500);
+  --color-avatar-text:   var(--neutral-0);
+}
+
+/* ==========================================================================
+   3. COMPONENT TOKENS
+   ========================================================================== */
+:root {
+  /* ---- Button: primary (Create new, Share) ---- */
+  --button-primary-bg:         var(--color-brand);
+  --button-primary-bg-hover:   var(--color-brand-hover);
+  --button-primary-bg-pressed: var(--color-brand-pressed);
+  --button-primary-text:       var(--color-on-brand);
+  --button-primary-border:     transparent;
+
+  /* ---- Button: secondary / outline (Filter, Sort by, Search, Upgrade your plan) ---- */
+  --button-secondary-bg:         var(--color-bg-surface);
+  --button-secondary-bg-hover:   var(--color-bg-hover);
+  --button-secondary-bg-pressed: var(--neutral-150);
+  --button-secondary-text:       var(--color-text-secondary);
+  --button-secondary-text-strong: var(--color-text-primary);
+  --button-secondary-border:     var(--color-border-default);
+
+  /* ---- Button: ghost / icon (collapse «, +, chevron, ⋯ row menu) ---- */
+  --button-ghost-bg:       transparent;
+  --button-ghost-bg-hover: var(--color-bg-hover);
+  --button-ghost-text:     var(--color-text-secondary);
+
+  /* ---- Button: disabled ---- */
+  --button-disabled-bg:   var(--neutral-100);
+  --button-disabled-text: var(--neutral-400);
+
+  /* ---- Button: sizing ---- */
+  --button-sm-height:  var(--size-control-sm);
+  --button-md-height:  var(--size-control-md);
+  --button-padding-x:  var(--space-3);
+  --button-radius:     var(--radius-md);
+  --button-font-size:  var(--font-size-11);
+  --button-font-weight: var(--font-weight-medium);
+  --button-gap:        var(--space-2);
+
+  /* ---- View tabs (List / Board / Gantt / Calendar) ---- */
+  --tabs-bg:                 var(--color-bg-muted);
+  --tabs-radius:             var(--radius-lg);
+  --tabs-padding:            2px;
+  --tab-text:                var(--color-text-secondary);
+  --tab-text-active:         var(--color-text-primary);
+  --tab-bg-active:           var(--color-bg-surface);
+  --tab-shadow-active:       var(--shadow-xs);
+  --tab-radius:              var(--radius-md);
+  --tab-height:              var(--size-control-sm);
+
+  /* ---- Sidebar & nav ---- */
+  --nav-item-height:       var(--size-control-md);
+  --nav-item-radius:       var(--radius-md);
+  --nav-item-text:         var(--color-text-secondary);
+  --nav-item-bg-hover:     var(--color-bg-hover);
+  --nav-item-bg-active:    var(--color-bg-surface);
+  --nav-item-text-active:  var(--color-text-primary);
+  --nav-section-text:      var(--color-text-primary);
+
+  /* ---- Group section (Backlog / In Progress / Design Review) ---- */
+  --section-bg:      var(--color-bg-section);
+  --section-radius:  var(--radius-xl);
+  --section-padding: var(--space-3);
+  --section-border:  var(--color-border-default);
+
+  /* ---- Count badge ---- */
+  --count-bg:      var(--neutral-150);
+  --count-text:    var(--color-text-secondary);
+  --count-radius:  var(--radius-xs);
+
+  /* ---- Table ---- */
+  --table-bg:            var(--color-bg-surface);
+  --table-border:        var(--color-border-default);
+  --table-radius:        var(--radius-lg);
+  --table-header-text:   var(--color-text-secondary);
+  --table-header-icon:   var(--color-text-muted);
+  --table-row-height:    var(--size-row);
+  --table-row-border:    var(--color-border-default);
+  --table-row-hover:     var(--color-bg-subtle);
+  --table-task-weight:   var(--font-weight-semibold);
+
+  /* ---- Checkbox ---- */
+  --checkbox-size:         var(--size-checkbox);
+  --checkbox-bg:           var(--color-bg-surface);
+  --checkbox-border:       var(--color-border-strong);
+  --checkbox-radius:       var(--radius-xs);
+  --checkbox-bg-checked:   var(--color-brand);
+
+  /* ---- Tag / priority pill ---- */
+  --tag-radius:    var(--radius-sm);
+  --tag-padding:   2px 6px;
+  --tag-font-size: var(--font-size-10);
+  --tag-font-weight: var(--font-weight-medium);
+
+  /* ---- Avatar ---- */
+  --avatar-ring:   var(--color-bg-surface);
+  --avatar-overlap: -6px;
+
+  /* ---- Promo card (Become Pro) ---- */
+  --promo-bg:      var(--color-bg-surface);
+  --promo-border:  var(--color-border-default);
+  --promo-radius:  var(--radius-lg);
+  --promo-padding: var(--space-3);
+
+  /* ---- Progress ---- */
+  --progress-track:  var(--neutral-150);
+  --progress-fill:   var(--color-brand);
+  --progress-height: 6px;
+  --progress-radius: var(--radius-full);
+
+  /* ---- Divider (dashed under toolbar) ---- */
+  --divider-dashed: 1px dashed var(--color-border-strong);
+}
+
+/* ==========================================================================
+   4. COMPONENT STYLES
+   ========================================================================== */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-11);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-primary);
+  background: var(--color-bg-canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Typography utilities ---------- */
+.text-page-title    { font-size: var(--font-size-18); font-weight: var(--font-weight-medium); line-height: var(--line-height-tight); }
+.text-group-title   { font-size: var(--font-size-12); font-weight: var(--font-weight-medium); }
+.text-nav           { font-size: var(--font-size-12); font-weight: var(--font-weight-regular); }
+.text-nav-section   { font-size: var(--font-size-11); font-weight: var(--font-weight-medium); }
+.text-body          { font-size: var(--font-size-11); font-weight: var(--font-weight-regular); }
+.text-task          { font-size: var(--font-size-11); font-weight: var(--font-weight-semibold); }
+.text-muted         { color: var(--color-text-muted); }
+
+/* ---------- App shell ---------- */
+.app-window {
+  display: flex;
+  background: var(--color-bg-app);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-window);
+  overflow: hidden;
+}
+.app-main { flex: 1; min-width: 0; }
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--border-width) solid var(--color-border-default);
+}
+.app-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--divider-dashed);
+}
+
+/* ---------- Button (base) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--button-gap);
+  height: var(--button-sm-height);
+  padding: 0 var(--button-padding-x);
+  font-family: inherit;
+  font-size: var(--button-font-size);
+  font-weight: var(--button-font-weight);
+  line-height: 1;
+  white-space: nowrap;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--button-radius);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing-standard),
+              border-color var(--duration-fast) var(--easing-standard);
+}
+.btn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  background: var(--button-disabled-bg);
+  color: var(--button-disabled-text);
+  cursor: not-allowed;
+}
+.btn svg { width: var(--size-icon-md); height: var(--size-icon-md); flex-shrink: 0; }
+
+.btn--sm    { height: var(--button-sm-height); }
+.btn--md    { height: var(--button-md-height); }
+.btn--block { width: 100%; }
+
+/* Primary — blue (Create new, Share) */
+.btn--primary {
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
+  border-color: var(--button-primary-border);
+}
+.btn--primary:hover:not(:disabled)  { background: var(--button-primary-bg-hover); }
+.btn--primary:active:not(:disabled) { background: var(--button-primary-bg-pressed); }
+
+/* Secondary — white outline (Filter, Sort by, Search, Upgrade your plan) */
+.btn--secondary {
+  background: var(--button-secondary-bg);
+  color: var(--button-secondary-text);
+  border-color: var(--button-secondary-border);
+}
+.btn--secondary:hover:not(:disabled)  { background: var(--button-secondary-bg-hover); }
+.btn--secondary:active:not(:disabled) { background: var(--button-secondary-bg-pressed); }
+.btn--secondary.btn--strong { color: var(--button-secondary-text-strong); }
+
+/* Ghost */
+.btn--ghost { background: var(--button-ghost-bg); color: var(--button-ghost-text); }
+.btn--ghost:hover:not(:disabled) { background: var(--button-ghost-bg-hover); }
+
+/* Icon-only (« collapse, +, chevron, ⋯) */
+.btn--icon { width: var(--button-sm-height); padding: 0; }
+.btn--icon-sm { width: 24px; height: 24px; padding: 0; }
+
+/* ---------- View tabs ---------- */
+.tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: var(--tabs-padding);
+  background: var(--tabs-bg);
+  border-radius: var(--tabs-radius);
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--tab-height);
+  padding: 0 var(--space-3);
+  font-family: inherit;
+  font-size: var(--font-size-11);
+  font-weight: var(--font-weight-medium);
+  color: var(--tab-text);
+  background: transparent;
+  border: 0;
+  border-radius: var(--tab-radius);
+  cursor: pointer;
+}
+.tab:hover { color: var(--tab-text-active); }
+.tab--active,
+.tab[aria-selected="true"] {
+  color: var(--tab-text-active);
+  background: var(--tab-bg-active);
+  box-shadow: var(--tab-shadow-active);
+}
+
+/* ---------- Sidebar & nav ---------- */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  width: var(--size-sidebar);
+  padding: var(--space-4) var(--space-3);
+  background: var(--color-bg-sidebar);
+  border-right: var(--border-width) solid var(--color-border-default);
+}
+.sidebar__logo { display: flex; align-items: center; justify-content: space-between; font-size: var(--font-size-14); font-weight: var(--font-weight-semibold); }
+.sidebar__footer { margin-top: auto; }
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--nav-item-height);
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-12);
+  color: var(--nav-item-text);
+  border-radius: var(--nav-item-radius);
+  text-decoration: none;
+  cursor: pointer;
+}
+.nav-item:hover { background: var(--nav-item-bg-hover); }
+.nav-item--active,
+.nav-item--active:hover {
+  background: var(--nav-item-bg-active);
+  color: var(--nav-item-text-active);
+  box-shadow: var(--shadow-xs);
+}
+.nav-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  font-size: var(--font-size-11);
+  font-weight: var(--font-weight-medium);
+  color: var(--nav-section-text);
+}
+
+/* Project color dot (square-rounded) */
+.project-dot { width: 10px; height: 10px; border-radius: var(--radius-xs); flex-shrink: 0; }
+.project-dot--red    { background: var(--color-project-red); }
+.project-dot--orange { background: var(--color-project-orange); }
+.project-dot--yellow { background: var(--color-project-yellow); }
+.project-dot--green  { background: var(--color-project-green); }
+.project-dot--blue   { background: var(--color-project-blue); }
+
+/* ---------- Group section ---------- */
+.section {
+  margin: var(--space-4) var(--space-5);
+  padding: var(--section-padding);
+  background: var(--section-bg);
+  border: var(--border-width) solid var(--section-border);
+  border-radius: var(--section-radius);
+}
+.section__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-medium);
+}
+.section__actions { margin-left: auto; display: flex; gap: var(--space-2); }
+
+/* Status icons */
+.status-icon { width: 12px; height: 12px; border-radius: var(--radius-full); flex-shrink: 0; }
+.status-icon--backlog     { border: 1.5px dashed var(--color-status-backlog); }
+.status-icon--in-progress { border: 1.5px solid var(--color-status-in-progress); }
+.status-icon--review {
+  border: 1.5px solid var(--color-status-review);
+  background: linear-gradient(90deg, var(--color-status-review) 50%, transparent 50%);
+}
+
+/* Count badge */
+.count {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  font-size: var(--font-size-10);
+  font-weight: var(--font-weight-medium);
+  color: var(--count-text);
+  background: var(--count-bg);
+  border-radius: var(--count-radius);
+}
+
+/* ---------- Task table ---------- */
+.table-card {
+  background: var(--table-bg);
+  border: var(--border-width) solid var(--table-border);
+  border-radius: var(--table-radius);
+  overflow: hidden;
+}
+.table { width: 100%; border-collapse: collapse; font-size: var(--font-size-11); }
+.table th {
+  height: var(--table-row-height);
+  padding: 0 var(--space-3);
+  text-align: left;
+  font-weight: var(--font-weight-regular);
+  color: var(--table-header-text);
+  border-bottom: var(--border-width) solid var(--table-row-border);
+  white-space: nowrap;
+}
+.table th svg { width: var(--size-icon-md); height: var(--size-icon-md); margin-right: var(--space-1); vertical-align: middle; color: var(--table-header-icon); }
+.table td {
+  height: var(--table-row-height);
+  padding: 0 var(--space-3);
+  border-bottom: var(--border-width) solid var(--table-row-border);
+  color: var(--color-text-primary);
+}
+.table tbody tr:last-child td { border-bottom: 0; }
+.table tbody tr:hover { background: var(--table-row-hover); }
+.table__task { font-weight: var(--table-task-weight); }
+
+/* ---------- Checkbox ---------- */
+.checkbox {
+  appearance: none;
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  margin: 0;
+  background: var(--checkbox-bg);
+  border: var(--border-width) solid var(--checkbox-border);
+  border-radius: var(--checkbox-radius);
+  cursor: pointer;
+}
+.checkbox:checked { background: var(--checkbox-bg-checked); border-color: var(--checkbox-bg-checked); }
+.checkbox:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+
+/* ---------- Tag (Type column) & priority pill ---------- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--tag-padding);
+  font-size: var(--tag-font-size);
+  font-weight: var(--tag-font-weight);
+  line-height: 1.3;
+  border-radius: var(--tag-radius);
+}
+.tag--blue   { color: var(--color-tag-blue-text);   background: var(--color-tag-blue-bg); }
+.tag--green  { color: var(--color-tag-green-text);  background: var(--color-tag-green-bg); }
+.tag--purple { color: var(--color-tag-purple-text); background: var(--color-tag-purple-bg); }
+
+.tag--priority-low  { color: var(--color-priority-low-text);  background: var(--color-priority-low-bg); }
+.tag--priority-high { color: var(--color-priority-high-text); background: var(--color-priority-high-bg); }
+.tag--priority-low::before,
+.tag--priority-high::before { content: ""; width: 5px; height: 5px; border-radius: var(--radius-full); }
+.tag--priority-low::before  { background: var(--color-priority-low-dot); }
+.tag--priority-high::before { background: var(--color-priority-high-dot); }
+
+/* ---------- Avatar & stack ---------- */
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: var(--size-avatar-sm);
+  height: var(--size-avatar-sm);
+  font-size: 8px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-avatar-text);
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--avatar-ring);
+  background: var(--color-avatar-blue);
+}
+.avatar--md { width: var(--size-avatar-md); height: var(--size-avatar-md); font-size: 9px; }
+.avatar--blue   { background: var(--color-avatar-blue); }
+.avatar--purple { background: var(--color-avatar-purple); }
+.avatar--green  { background: var(--color-avatar-green); }
+.avatar--orange { background: var(--color-avatar-orange); }
+.avatar--red    { background: var(--color-avatar-red); }
+.avatar--yellow { background: var(--color-avatar-yellow); }
+.avatar-stack { display: inline-flex; }
+.avatar-stack .avatar + .avatar { margin-left: var(--avatar-overlap); }
+
+/* ---------- Promo card (Become Pro) ---------- */
+.promo {
+  padding: var(--promo-padding);
+  background: var(--promo-bg);
+  border: var(--border-width) solid var(--promo-border);
+  border-radius: var(--promo-radius);
+}
+.promo__header { display: flex; align-items: center; justify-content: space-between; font-size: var(--font-size-11); font-weight: var(--font-weight-semibold); }
+.promo__text   { margin: var(--space-1) 0 var(--space-2); font-size: var(--font-size-10); color: var(--color-text-secondary); }
+.promo__meter  { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); font-size: var(--font-size-10); color: var(--color-text-secondary); }
+
+/* ---------- Progress ---------- */
+.progress { flex: 1; height: var(--progress-height); background: var(--progress-track); border-radius: var(--progress-radius); overflow: hidden; }
+.progress__fill { height: 100%; background: var(--progress-fill); border-radius: var(--progress-radius); }

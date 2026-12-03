@@ -1,0 +1,31 @@
+{
+  "name": "taskflow-api",
+  "version": "1.0.0",
+  "description": "REST API application for organizing and managing tasks",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/unit/*.test.js tests/integration/*.test.js",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:integration": "node --test tests/integration/*.test.js"
+  },
+  "keywords": [
+    "express",
+    "rest-api",
+    "task-management"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "uuid": "^11.1.1"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  }
+}
