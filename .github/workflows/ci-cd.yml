@@ -106,3 +106,32 @@ jobs:
           push: true
           tags: |
             ${{ env.FRONTEND_IMAGE }}:sha-${{ github.sha }}
+  
+  image-scan:
+    name: Scan Docker Images
+    needs: build-and-push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Scan Backend Image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: ghcr.io/jayyidjidan/taskflow-backend:sha-${{ github.sha }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: table
+          exit-code: '0'
+
+      - name: Scan Frontend Image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: ghcr.io/jayyidjidan/taskflow-frontend:sha-${{ github.sha }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: table
+          exit-code: '0'
+
