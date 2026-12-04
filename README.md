@@ -321,7 +321,6 @@ Trivy also reported findings during the captured baseline scans. These are docum
 
 ## Screenshots
 
-The repository documentation should include the project evidence image at `docs/images/devops-evidence.jpg` (Argo CD application/resource tree, SonarQube quality gate, and Trivy image scan). Add the image to that path to display it here:
+<img width="1480" height="1000" alt="taskflow-devops-evidence" src="https://github.com/user-attachments/assets/841d6659-b378-4fe6-8c4e-daf78a43aab3" />
 
-![TaskFlow DevOps evidence](docs/images/devops-evidence.jpg)
 
