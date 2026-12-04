@@ -13,6 +13,10 @@ permissions:
   contents: read
   packages: write
 
+concurrency:
+  group: taskflow-production-deployment
+  cancel-in-progress: false
+
 env:
   REGISTRY: ghcr.io
   BACKEND_IMAGE: ghcr.io/jayyidjidan/taskflow-backend
@@ -134,4 +138,46 @@ jobs:
           ignore-unfixed: true
           format: table
           exit-code: '0'
+
+
+  update-gitops-manifest:
+    name: Update GitOps Manifests
+    needs: image-scan
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+
+    steps:
+      - name: Checkout GitOps Repository
+        uses: actions/checkout@v4
+        with:
+          repository: jayyidjidan/taskflow-gitops
+          ref: main
+          token: ${{ secrets.GITOPS_TOKEN }}
+          path: taskflow-gitops
+
+      - name: Update Image Tags
+        working-directory: taskflow-gitops
+        env:
+          IMAGE_TAG: sha-${{ github.sha }}
+        run: |
+          sed -i "s|image: ghcr.io/jayyidjidan/taskflow-backend:.*|image: ghcr.io/jayyidjidan/taskflow-backend:${IMAGE_TAG}|" backend-deployment.yaml
+
+          sed -i "s|image: ghcr.io/jayyidjidan/taskflow-frontend:.*|image: ghcr.io/jayyidjidan/taskflow-frontend:${IMAGE_TAG}|" frontend-deployment.yaml
+
+      - name: Commit and Push Changes
+        working-directory: taskflow-gitops
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add backend-deployment.yaml frontend-deployment.yaml
+
+          if git diff --cached --quiet; then
+            echo "No manifest changes detected."
+            exit 0
+          fi
+
+          git commit -m "ci: update TaskFlow images to ${GITHUB_SHA}"
+          git push origin main
+
 
