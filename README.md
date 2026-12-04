@@ -1,43 +1,43 @@
-# TaskFlow — Full-Stack Task Management Application
+# TaskFlow — Full-Stack Application & End-to-End DevOps
 
-TaskFlow is a full-stack task management application built with React and Node.js. The project is also an end-to-end DevOps portfolio implementation: application changes are validated through CI, container images are published to GitHub Container Registry (GHCR), and the production workloads run on Kubernetes (K3s) with Argo CD GitOps.
+TaskFlow is a full-stack task management application built with React and Node.js. This repository also documents an end-to-end DevOps implementation: source validation, code quality analysis, security scanning, container image publishing, Kubernetes production deployment, and GitOps reconciliation with Argo CD.
 
 **Live application:** [https://taskflowjyd.my.id](https://taskflowjyd.my.id)  
-**Application repository:** [jayyidjidan/taskflow](https://github.com/jayyidjidan/taskflow)  
-**GitOps repository:** [jayyidjidan/taskflow-gitops](https://github.com/jayyidjidan/taskflow-gitops)
+**Application source:** [jayyidjidan/taskflow](https://github.com/jayyidjidan/taskflow)  
+**Kubernetes manifests (GitOps):** [jayyidjidan/taskflow-gitops](https://github.com/jayyidjidan/taskflow-gitops)
 
 ---
 
-## Table of Contents
+## Contents
 
 - [Project Overview](#project-overview)
 - [Technology Stack](#technology-stack)
 - [Architecture](#architecture)
-- [Application Features](#application-features)
-- [Repository Structure](#repository-structure)
+- [Application and API](#application-and-api)
 - [Run Locally](#run-locally)
-- [API Overview](#api-overview)
 - [CI/CD Pipeline](#cicd-pipeline)
+- [SonarQube Cloud — Code Quality](#sonarqube-cloud--code-quality)
+- [Trivy — Security Scanning](#trivy--security-scanning)
 - [Container Images](#container-images)
 - [Kubernetes Production Deployment](#kubernetes-production-deployment)
-- [GitOps with Argo CD](#gitops-with-argo-cd)
-- [Security and Code Quality](#security-and-code-quality)
-- [Current Notes and Limitations](#current-notes-and-limitations)
+- [Argo CD — GitOps Continuous Delivery](#argo-cd--gitops-continuous-delivery)
+- [Known Findings and Improvement Plan](#known-findings-and-improvement-plan)
 
 ## Project Overview
 
-TaskFlow demonstrates the delivery lifecycle of a web application, from source-code changes to a live production deployment.
+The project is designed to demonstrate the delivery lifecycle of a web application, from a Git push to a live production workload.
 
-The implementation combines:
+The implementation includes:
 
-1. A React frontend and Express REST API.
-2. Automated tests and frontend build validation.
-3. Static code analysis with SonarQube Cloud.
-4. Filesystem and container-image security scanning with Trivy.
-5. Docker image build and publishing to GHCR.
-6. Kubernetes deployment on a self-managed K3s cluster.
-7. GitOps reconciliation through Argo CD.
-8. Public HTTPS access through NGINX reverse proxy, Kubernetes Ingress, and Let's Encrypt TLS.
+1. React frontend and Express REST API.
+2. Automated backend tests and frontend production build.
+3. SonarQube Cloud static analysis and Quality Gate evaluation.
+4. Trivy filesystem scans for vulnerabilities, misconfigurations, and secrets.
+5. Docker Buildx image builds and publishing to GitHub Container Registry (GHCR).
+6. Trivy vulnerability scans against the published backend and frontend images.
+7. Kubernetes deployment on a self-managed K3s cluster.
+8. Argo CD GitOps synchronization from a separate Kubernetes-manifest repository.
+9. Public HTTPS access through NGINX reverse proxy, NGINX Ingress, and Let's Encrypt.
 
 ## Technology Stack
 
@@ -45,73 +45,77 @@ The implementation combines:
 |---|---|
 | Frontend | React 19, Vite 6, Tailwind CSS 4 |
 | Backend | Node.js 22, Express 5 |
-| API testing | Node.js built-in test runner, Supertest |
+| Testing | Node.js built-in test runner, Supertest |
 | Source control | Git, GitHub |
 | CI/CD | GitHub Actions |
-| Code quality | SonarQube Cloud |
+| Static analysis | SonarQube Cloud |
 | Security scanning | Trivy |
 | Containerization | Docker, Docker Buildx |
-| Container registry | GitHub Container Registry (GHCR) |
+| Image registry | GitHub Container Registry (GHCR) |
 | Orchestration | Kubernetes with K3s |
 | GitOps | Argo CD |
 | Ingress | NGINX Ingress Controller |
-| Edge reverse proxy | NGINX on Ubuntu VPS |
+| Reverse proxy | NGINX on Ubuntu VPS |
 | TLS | Let's Encrypt / Certbot |
 | Infrastructure | Ubuntu 24.04 LTS VPS |
 
 ## Architecture
 
-### Delivery and deployment flow
+### CI/CD and GitOps delivery flow
 
 ```mermaid
 flowchart TD
-    A[Developer pushes to GitHub] --> B[GitHub Actions]
-    B --> C[Tests: backend + frontend build]
-    C --> D[SonarQube Cloud analysis]
-    D --> E[Trivy filesystem scan]
-    E --> F{Push to main?}
-    F -- Yes --> G[Build Docker images]
-    G --> H[Push SHA-tagged images to GHCR]
-    H --> I[Trivy image scan]
-    J[taskflow-gitops repository] --> K[Argo CD]
-    K --> L[K3s production namespace]
-    I -. Image available for deployment .-> L
-    L --> M[TaskFlow frontend + backend]
-    M --> N[NGINX Ingress]
-    N --> O[NGINX VPS reverse proxy]
-    O --> P[HTTPS public domain]
+    A[Developer pushes code to GitHub] --> B[GitHub Actions]
+    B --> C[Backend tests]
+    C --> D[Frontend production build]
+    D --> E[SonarQube Cloud analysis]
+    E --> F[Trivy filesystem scan]
+    F --> G{Push to main?}
+    G -- Yes --> H[Docker Buildx]
+    H --> I[Push SHA-tagged images to GHCR]
+    I --> J[Trivy image scan]
+    K[taskflow-gitops repository] --> L[Argo CD]
+    L --> M[K3s taskflow namespace]
+    M --> N[TaskFlow frontend and backend]
+    N --> O[NGINX Ingress]
+    O --> P[Host NGINX reverse proxy]
+    P --> Q[HTTPS public domain]
 ```
 
-The application source and Kubernetes deployment configuration are kept in separate repositories. GitHub Actions builds and publishes the application images, while Argo CD watches the GitOps repository for Kubernetes manifest changes.
+Application source code and Kubernetes manifests are maintained in separate repositories. GitHub Actions builds and publishes the container images from the application repository. Argo CD monitors the GitOps repository and reconciles the Kubernetes resources in the production cluster.
 
-### Request flow
+### Production request routing
 
 ```mermaid
 flowchart LR
-    U[Browser] --> D[taskflowjyd.my.id]
-    D --> N[Host NGINX :80 / :443]
-    N --> I[NGINX Ingress NodePort]
-    I -->|/| F[Frontend Service]
-    I -->|/api| B[Backend Service]
+    A[Browser] --> B[taskflowjyd.my.id]
+    B --> C[Host NGINX :80 / :443]
+    C --> D[NGINX Ingress NodePort]
+    D -->|/| E[Frontend Service]
+    D -->|/api| F[Backend Service]
 ```
 
-## Application Features
+## Application and API
 
-- React-based web interface for interacting with tasks.
-- REST API for creating, retrieving, updating, and deleting tasks.
-- Health endpoint used by Kubernetes probes.
-- Input validation and centralized API error handling.
-- Unit and integration tests for backend functionality.
+TaskFlow provides a React interface backed by an Express REST API.
 
-## Repository Structure
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/health` | Health check used by Kubernetes probes |
+| `GET` | `/api/tasks` | Retrieve tasks |
+| `GET` | `/api/tasks/:id` | Retrieve a task by ID |
+| `POST` | `/api/tasks` | Create a task |
+| `PATCH` | `/api/tasks/:id` | Update task fields |
+| `DELETE` | `/api/tasks/:id` | Delete a task |
+
+Backend implementation includes route, controller, service, repository, validation, and error-handling layers. Unit and integration tests are run in CI. API payload and response details are documented in [docs/API.md](docs/API.md).
+
+### Repository structure
 
 ```text
 taskflow/
-├── .github/
-│   └── workflows/
-│       └── ci-cd.yml
-├── docs/
-│   └── API.md
+├── .github/workflows/ci-cd.yml
+├── docs/API.md
 ├── frontend/
 │   ├── Dockerfile
 │   ├── nginx.conf
@@ -154,7 +158,7 @@ The backend listens on port `3000` by default.
 
 ### Frontend
 
-Open another terminal:
+In a second terminal:
 
 ```bash
 cd taskflow/frontend
@@ -162,87 +166,187 @@ npm ci
 npm run dev
 ```
 
-Use the Vite development URL printed in the terminal.
+Open the local Vite URL printed in the terminal.
 
 ### Environment variables
-
-The backend supports the following runtime variables:
 
 | Variable | Description | Default |
 |---|---|---|
 | `PORT` | HTTP server port | `3000` |
 | `NODE_ENV` | Runtime environment | Application default |
 
-A sample environment file is available as `.env.example`. For local Node.js 22 execution with an environment file:
+Copy `.env.example` to `.env` to customize the runtime environment. Node.js 22 can load it directly:
 
 ```bash
 node --env-file=.env src/server.js
 ```
 
-## API Overview
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/health` | Application health check |
-| `GET` | `/api/tasks` | Retrieve all tasks |
-| `GET` | `/api/tasks/:id` | Retrieve one task |
-| `POST` | `/api/tasks` | Create a task |
-| `PATCH` | `/api/tasks/:id` | Update task fields |
-| `DELETE` | `/api/tasks/:id` | Delete a task |
-
-See [docs/API.md](docs/API.md) for request and response details.
-
 ## CI/CD Pipeline
 
-The pipeline is defined in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) and runs for pushes and pull requests targeting `main`.
+The workflow is defined in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml). It is triggered by pushes and pull requests targeting `main`.
 
-### 1. Test and validate
+### Job 1 — Test Application
 
-- Checks out the source code.
-- Sets up Node.js 22.
-- Installs backend dependencies using `npm ci`.
-- Runs backend tests using `npm test`.
-- Installs frontend dependencies.
-- Builds the frontend using `npm run build`.
+This job validates the source before image publishing:
 
-### 2. Code quality analysis
+1. Checks out the repository with full Git history (`fetch-depth: 0`) for code analysis.
+2. Sets up Node.js 22.
+3. Installs backend dependencies with `npm ci`.
+4. Runs backend unit and integration tests with `npm test`.
+5. Installs frontend dependencies with `npm ci`.
+6. Runs `npm run build` to verify the frontend production bundle can be generated.
+7. Runs SonarQube Cloud analysis and waits for the Quality Gate result.
+8. Runs a Trivy filesystem scan.
 
-SonarQube Cloud analyzes the code. The workflow waits for the Quality Gate result using `sonar.qualitygate.wait=true`.
+A failed test, frontend build, or failed SonarQube Quality Gate prevents the dependent image-build job from running.
 
-### 3. Filesystem security scan
+### Job 2 — Build and Push Docker Images
 
-Trivy scans the repository filesystem for:
+This job depends on the test job and runs only for push events (not pull requests).
 
-- Vulnerabilities
-- Dockerfile misconfigurations
-- Exposed secrets
+- Docker Buildx is configured for image builds.
+- GitHub Actions authenticates to GHCR using the `GHCR_TOKEN` repository secret.
+- The backend image is built from the repository root Dockerfile.
+- The frontend image is built from `frontend/Dockerfile`.
+- Both images are tagged with the full source commit SHA, making the deployed version traceable to a Git commit.
 
-The scan is configured for HIGH and CRITICAL severity findings and ignores vulnerabilities without available fixes.
+### Job 3 — Scan Docker Images
 
-### 4. Build and publish container images
+After images are published, Trivy scans the backend and frontend images. The scan checks HIGH and CRITICAL vulnerabilities and ignores vulnerabilities for which no fix is available.
 
-After the test job succeeds on a push event, Docker Buildx builds the backend and frontend images. The workflow authenticates to GHCR using the `GHCR_TOKEN` GitHub Actions secret and publishes commit-specific image tags.
+### Workflow evidence
 
-### 5. Container image security scan
+The following screenshots are individual evidence from the GitHub Actions workflow. Place the supplied files in `docs/images/` using the exact filenames shown.
 
-Trivy scans both published container images for HIGH and CRITICAL vulnerabilities, ignoring unfixed findings.
+**Trivy filesystem scan in the test job**
 
-**Important:** The current Trivy scan steps use `exit-code: '0'`. Findings are reported in the workflow logs but do not currently fail the pipeline. This is intentional for the current baseline and should be tightened after the outstanding findings have been reviewed and remediated.
+![GitHub Actions — Trivy filesystem scan](docs/images/trivy-filesystem-scan.png)
+
+**Trivy image scan after publishing Docker images**
+
+![GitHub Actions — Trivy container image scan](docs/images/trivy-image-scan.png)
+
+## SonarQube Cloud — Code Quality
+
+SonarQube Cloud is integrated into the test job to perform static analysis on the application source code. The workflow uses `SonarSource/sonarqube-scan-action@v8` and authenticates with the `SONAR_TOKEN` GitHub Actions secret. The argument `-Dsonar.qualitygate.wait=true` makes the workflow wait for the Quality Gate result instead of merely submitting an asynchronous analysis.
+
+### What the analysis provides
+
+- **Reliability analysis:** identifies code patterns that may cause bugs or unexpected behavior.
+- **Security analysis:** identifies security-related code issues and potential vulnerabilities.
+- **Maintainability analysis:** evaluates maintainability issues and code smells.
+- **Coverage reporting:** displays test coverage when a supported coverage report is generated and supplied to SonarQube.
+- **Quality Gate:** evaluates configured quality conditions and reports whether the analysis passes.
+
+### Captured analysis result
+
+The supplied SonarQube Cloud screenshot shows:
+
+| Metric | Captured result |
+|---|---:|
+| Quality Gate | Passed |
+| Security rating | A |
+| Reliability rating | A |
+| Maintainability rating | A |
+| Open Reliability issues | 1 |
+| Coverage | 0.0% |
+| Duplications | 0.0% |
+| Dependency risks | 1 |
+
+A passed Quality Gate does not mean that the project has no issues. The captured analysis still reports one open Reliability issue and 0.0% coverage. Coverage is not yet being reported to SonarQube in this pipeline.
+
+**SonarQube project overview and Quality Gate**
+
+![SonarQube Cloud — project overview](docs/images/sonarqube-overview.png)
+
+**SonarQube issue list**
+
+![SonarQube Cloud — issue list](docs/images/sonarqube-issues.png)
+
+**SonarQube Reliability issue detail**
+
+![SonarQube Cloud — Reliability issue detail](docs/images/sonarqube-reliability-issue.png)
+
+The captured issue detail identifies a regular-expression performance concern in `frontend/src/services/taskApi.js`: the expression may cause super-linear runtime due to backtracking. It is classified as a Medium Reliability impact in the supplied screenshot. This finding should be reviewed and addressed in the application code.
+
+## Trivy — Security Scanning
+
+Trivy is used at two different points in the pipeline. These scans have different targets and should not be treated as duplicates.
+
+### 1. Filesystem scan
+
+The filesystem scan runs in the test job against the checked-out repository:
+
+```yaml
+- name: Trivy Filesystem Scan
+  uses: aquasecurity/trivy-action@v0.36.0
+  with:
+    scan-type: fs
+    scan-ref: .
+    scanners: vuln,misconfig,secret
+    severity: HIGH,CRITICAL
+    ignore-unfixed: true
+    format: table
+    exit-code: '0'
+```
+
+It evaluates three scanner categories:
+
+- **Vulnerability (`vuln`):** checks dependency and package metadata for known security vulnerabilities.
+- **Misconfiguration (`misconfig`):** checks supported configuration files, including Dockerfiles, for insecure or missing configuration practices.
+- **Secret (`secret`):** searches the repository for exposed credentials, tokens, and other sensitive values.
+
+The supplied filesystem scan output reports:
+
+| Target | Result shown in captured scan |
+|---|---|
+| `frontend/package-lock.json` | 0 vulnerabilities |
+| root `package-lock.json` | 0 vulnerabilities |
+| root `Dockerfile` | 0 misconfigurations |
+| `frontend/Dockerfile` | 1 HIGH misconfiguration |
+| Secret scan | No secret finding shown in the captured summary |
+
+The frontend Dockerfile finding is **DS-0002**: the Dockerfile does not specify a non-root `USER`. Trivy recommends defining a non-root user so the container process does not run as root by default.
+
+### 2. Container image scan
+
+The image scan runs after the build-and-push job. It scans the actual images published to GHCR rather than only scanning the source repository.
+
+The workflow scans:
+
+- `ghcr.io/jayyidjidan/taskflow-backend:sha-${github.sha}`
+- `ghcr.io/jayyidjidan/taskflow-frontend:sha-${github.sha}`
+
+Both scans use the vulnerability scanner, HIGH and CRITICAL severity filters, and `ignore-unfixed: true`.
+
+The captured backend image scan reported **7 HIGH and 0 CRITICAL** findings in Alpine OS packages, plus Node.js package findings. The captured output also showed a Node.js package section with **30 findings (29 HIGH, 1 CRITICAL)**. These are scanner-reported findings and should not be interpreted as 37 distinct CVEs without reviewing the individual records.
+
+The captured image scan includes findings associated with Alpine packages such as BusyBox and OpenSSL. The exact results can change as base images, installed packages, and vulnerability databases are updated.
+
+**Trivy container image scan output**
+
+![Trivy — Docker image vulnerability scan](docs/images/trivy-image-scan.png)
+
+### Why the pipeline currently uses `exit-code: '0'`
+
+The Trivy steps currently use `exit-code: '0'`. This allows the workflow to finish and publish the scan report even when findings are present. It is a baseline/reporting configuration, not a claim that the images are vulnerability-free and not a strict security gate.
+
+After reviewing and remediating the outstanding findings, the pipeline can be hardened by changing the exit code to a non-zero value for selected severities. This will make those findings fail the relevant CI job and block dependent stages.
 
 ## Container Images
 
-The images are published to GitHub Container Registry:
+Images are published to GitHub Container Registry:
 
-- Backend: [ghcr.io/jayyidjidan/taskflow-backend](https://github.com/jayyidjidan?tab=packages&repo_name=taskflow)
-- Frontend: [ghcr.io/jayyidjidan/taskflow-frontend](https://github.com/jayyidjidan?tab=packages&repo_name=taskflow)
+- Backend: [taskflow-backend on GHCR](https://github.com/jayyidjidan?tab=packages&repo_name=taskflow)
+- Frontend: [taskflow-frontend on GHCR](https://github.com/jayyidjidan?tab=packages&repo_name=taskflow)
 
-Images are tagged with the source commit SHA:
+Images use immutable commit-specific tags:
 
 ```text
-sha-<github-commit-sha>
+sha-<full-github-commit-sha>
 ```
 
-The deployed image version at the time this README was prepared:
+The image tag used by the current production manifests when this README was prepared:
 
 ```text
 sha-d76dd1f9c9dd7555430af055c50aca4c8f4f190b
@@ -250,77 +354,111 @@ sha-d76dd1f9c9dd7555430af055c50aca4c8f4f190b
 
 ## Kubernetes Production Deployment
 
-TaskFlow is deployed to a K3s Kubernetes cluster on an Ubuntu 24.04 LTS VPS.
+TaskFlow runs on a self-managed K3s Kubernetes cluster hosted on Ubuntu 24.04 LTS.
 
 | Resource | Configuration |
 |---|---|
 | Namespace | `taskflow` |
 | Backend Deployment | `taskflow-backend` |
 | Frontend Deployment | `taskflow-frontend` |
-| Backend Service | `taskflow-backend` (ClusterIP, port 3000) |
-| Backend service alias | `backend` (ClusterIP, port 3000) |
-| Frontend Service | `taskflow-frontend` (ClusterIP, port 80) |
+| Backend Service | `taskflow-backend`, ClusterIP port 3000 |
+| Backend service alias | `backend`, ClusterIP port 3000 |
+| Frontend Service | `taskflow-frontend`, ClusterIP port 80 |
 | Ingress | `taskflow-ingress` |
 | Ingress host | `taskflowjyd.my.id` |
 
-Both Deployments currently use one replica. Kubernetes readiness and liveness probes use the application health routes. CPU and memory requests and limits are configured for the workloads.
+Both Deployments currently use one replica. The backend health endpoint and frontend root route are used for readiness and liveness probes. CPU and memory requests and limits are configured for both workloads.
 
-### External access
+### Public traffic and HTTPS
 
-- Public domain: [https://taskflowjyd.my.id](https://taskflowjyd.my.id)
-- Host NGINX listens on ports 80 and 443.
-- Host NGINX proxies requests to the NGINX Ingress Controller NodePort.
-- The Ingress routes `/` to the frontend Service and `/api` to the backend Service.
-- HTTPS is configured with Let's Encrypt through Certbot.
+1. The public domain `taskflowjyd.my.id` resolves to the VPS.
+2. Host NGINX accepts HTTP and HTTPS traffic on ports 80 and 443.
+3. Host NGINX forwards requests to the NGINX Ingress Controller NodePort.
+4. The Kubernetes Ingress sends `/` to the frontend Service and `/api` to the backend Service.
+5. HTTPS is configured with Let's Encrypt through Certbot.
 
-## GitOps with Argo CD
+Live application: [https://taskflowjyd.my.id](https://taskflowjyd.my.id)
 
-Kubernetes manifests are stored separately in [`taskflow-gitops`](https://github.com/jayyidjidan/taskflow-gitops).
+## Argo CD — GitOps Continuous Delivery
 
-Argo CD Application:
+Argo CD manages the TaskFlow Kubernetes resources using the separate [`taskflow-gitops` repository](https://github.com/jayyidjidan/taskflow-gitops). The repository contains the Kubernetes Deployment, Service, and Ingress manifests.
+
+### Application configuration
 
 | Setting | Value |
 |---|---|
-| Application | `taskflow-production` |
+| Argo CD Application | `taskflow-production` |
 | Project | `default` |
 | Source repository | `https://github.com/jayyidjidan/taskflow-gitops.git` |
 | Target revision | `main` |
 | Manifest path | `.` |
+| Destination cluster | `https://kubernetes.default.svc` |
 | Destination namespace | `taskflow` |
 | Sync policy | Automated |
 | Prune | Enabled |
 | Self-heal | Enabled |
 
-Argo CD continuously compares the desired Kubernetes manifests in Git with the live cluster state. Automated sync applies committed changes, while self-heal reconciles supported live drift back to the declared Git state.
+### How reconciliation works
 
-A custom Argo CD health check is configured for the TaskFlow Ingress because this environment uses a NodePort Ingress behind the VPS host NGINX reverse proxy rather than a Kubernetes LoadBalancer address. The custom check allows the TaskFlow Ingress to report Healthy in this topology.
+1. Kubernetes desired state is committed to the GitOps repository.
+2. Argo CD detects repository changes and compares the desired manifests with live Kubernetes resources.
+3. Automated Sync applies the changed manifests to the cluster.
+4. Prune removes resources that are removed from Git, according to the Application sync policy.
+5. Self-heal detects supported live-state drift and reapplies the desired state from Git.
+6. Argo CD reports synchronization and application health in the Application view.
 
-## Security and Code Quality
+The Application reached **Synced** and **Healthy** after the manifests were synchronized and the custom Ingress health check was configured.
 
-The project integrates analysis at multiple stages:
+### Custom Ingress health check
 
-- **SonarQube Cloud:** static analysis and Quality Gate evaluation.
-- **Trivy filesystem scan:** dependency vulnerabilities, configuration issues, and secret detection.
-- **Trivy image scan:** vulnerability assessment of the backend and frontend images.
-- **Kubernetes probes and resource limits:** basic runtime health checks and workload resource boundaries.
-- **HTTPS:** encrypted public access through Let's Encrypt TLS.
+This K3s environment uses the NGINX Ingress Controller through a NodePort, behind the host-level NGINX reverse proxy. It does not publish a Kubernetes LoadBalancer address in the Ingress status field. Argo CD's default Ingress health assessment therefore continued to show Progressing even though the public route was working.
 
-The recorded SonarQube analysis showed a **Passed** Quality Gate, with Security A, Reliability A, and Maintainability A. At the time of the captured analysis, one Reliability issue remained open and reported coverage was 0.0%; a passing Quality Gate should not be interpreted as zero issues or measured test coverage.
+A custom Argo CD Lua health check was added for the TaskFlow hostname `taskflowjyd.my.id`. It reports this specific Ingress as Healthy for the NodePort/reverse-proxy topology. Other Ingress resources retain a load-balancer-address-based health evaluation. The custom health check changes Argo CD's health assessment; it does not replace external HTTP, TLS, or application health tests.
 
-Trivy also reported findings during the captured baseline scans. These are documented for follow-up rather than represented as fully remediated. The frontend Dockerfile was specifically flagged for not declaring a non-root `USER`. Container image findings also included Alpine OS packages and Node.js package content. Review the latest workflow logs for the current findings because vulnerability databases and image layers can change over time.
+### Argo CD evidence
 
-## Current Notes and Limitations
+**Application overview — Synced and Healthy**
 
-- The backend currently uses an **in-memory repository**. Task data is not persisted across backend container restarts or rescheduling.
-- The Kubernetes production Deployments currently run one replica each.
-- Trivy findings are visible in CI logs, but the configured `exit-code: '0'` means HIGH and CRITICAL findings do not yet block the pipeline.
-- SonarQube's captured coverage was 0.0%; coverage reporting has not yet been wired into the analysis.
-- The project is a production deployment demonstration and does not currently describe a separate staging environment.
+![Argo CD — TaskFlow Application overview](docs/images/argocd-application-overview.png)
+
+**Application resource tree — Services, Deployments, ReplicaSets, Pods, and Ingress**
+
+![Argo CD — TaskFlow resource tree](docs/images/argocd-resource-tree.png)
+
+The resource tree screenshot shows the TaskFlow Application and its managed Kubernetes resources. The captured Application state reports Healthy and Synced, with the backend and frontend Pods running.
+
+## Known Findings and Improvement Plan
+
+The screenshots and scan outputs represent a captured baseline. They are useful evidence of the tools running, but they also show work that remains:
+
+1. **Frontend container user:** address Trivy DS-0002 by configuring a dedicated non-root runtime user in the frontend image, while ensuring NGINX can read its files and bind to the configured port.
+2. **Base image and OS packages:** review the Alpine package findings and update to patched base-image/package versions where compatible.
+3. **Node.js package findings:** inspect the individual Trivy records, identify the affected transitive package and dependency path, and update or replace the affected dependency as appropriate.
+4. **Regex performance:** simplify or constrain the regular expression identified by SonarQube in `frontend/src/services/taskApi.js`, then add tests for relevant URL/path cases.
+5. **Coverage reporting:** generate a supported test coverage report and configure SonarQube to ingest it.
+6. **Enforce security gates:** after baseline findings are reviewed, change Trivy's `exit-code` to fail the pipeline for the agreed severity threshold.
+7. **Data persistence:** replace the current in-memory task repository with persistent storage before treating the application as a durable production service.
+
+## Current Limitations
+
+- The backend currently uses an **in-memory repository**. Tasks are not persisted across backend container restarts or rescheduling.
+- The production Deployments currently use one replica each.
+- Trivy findings are reported but do not currently fail the workflow because `exit-code: '0'` is configured.
+- The captured SonarQube coverage is 0.0%; coverage report ingestion has not yet been configured.
+- This implementation documents a production deployment; it does not currently include a separate staging environment.
 
 ---
 
-## Screenshots
+## Screenshot files to add
 
-<img width="1480" height="1000" alt="taskflow-devops-evidence" src="https://github.com/user-attachments/assets/841d6659-b378-4fe6-8c4e-daf78a43aab3" />
+Create the directory `docs/images/` and add the seven supplied screenshots with these exact filenames. The Markdown image references above are already placed beside the relevant explanations, so GitHub will render each screenshot in its own section after the image files are committed.
 
-
+| Supplied screenshot | Save as |
+|---|---|
+| Argo CD Application overview (Synced / Healthy) | `docs/images/argocd-application-overview.png` |
+| Argo CD Application resource tree and Deployment details | `docs/images/argocd-resource-tree.png` |
+| GitHub Actions Trivy filesystem scan | `docs/images/trivy-filesystem-scan.png` |
+| GitHub Actions Trivy Docker image scan | `docs/images/trivy-image-scan.png` |
+| SonarQube issue detail (regex performance) | `docs/images/sonarqube-reliability-issue.png` |
+| SonarQube issues list | `docs/images/sonarqube-issues.png` |
+| SonarQube project overview and Quality Gate | `docs/images/sonarqube-overview.png` |
